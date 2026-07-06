@@ -1,0 +1,10 @@
+/* Ajustes finos por cima do Bootstrap (vendor/bootstrap) — o grosso do layout já vem dele. */
+
+.chart-wrap {
+  position: relative;
+  height: 320px;
+}
+
+.navbar-brand {
+  font-weight: 600;
+}

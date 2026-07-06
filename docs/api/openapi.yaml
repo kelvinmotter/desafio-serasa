@@ -1,0 +1,777 @@
+openapi: 3.0.3
+info:
+  title: Sistema de Pesagem de Grãos
+  description: >
+    API do sistema de pesagem de grãos: cadastros mestres (Filial, Fornecedor, Tipo de Grão,
+    Balança, Caminhão), Transação de Transporte, ingestão de leituras do ESP32 (fire-and-forget),
+    precificação por escassez e relatórios administrativos.
+  version: "1.0.0"
+servers:
+  - url: http://localhost:8080
+    description: Ambiente local
+
+tags:
+  - name: Filiais
+  - name: Fornecedores
+  - name: Tipos de Grão
+  - name: Balanças
+  - name: Caminhões
+  - name: Transações
+  - name: Ingestão
+  - name: Precificação
+  - name: Relatórios
+
+paths:
+  /branches:
+    post:
+      tags: [Filiais]
+      summary: Cria uma Filial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BranchRequest' }
+      responses:
+        '201':
+          description: Filial criada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Filiais]
+      summary: Lista todas as Filiais ativas
+      responses:
+        '200':
+          description: Lista de Filiais
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/BranchResponse' }
+  /branches/{id}:
+    get:
+      tags: [Filiais]
+      summary: Busca uma Filial por id
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Filial encontrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Filiais]
+      summary: Atualiza uma Filial
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BranchRequest' }
+      responses:
+        '200':
+          description: Filial atualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Filiais]
+      summary: Remove (soft delete) uma Filial
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '204': { description: Removida com sucesso }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /suppliers:
+    post:
+      tags: [Fornecedores]
+      summary: Cria um Fornecedor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupplierRequest' }
+      responses:
+        '201':
+          description: Fornecedor criado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupplierResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Fornecedores]
+      summary: Lista todos os Fornecedores ativos
+      responses:
+        '200':
+          description: Lista de Fornecedores
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SupplierResponse' }
+  /suppliers/{id}:
+    get:
+      tags: [Fornecedores]
+      summary: Busca um Fornecedor por id
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Fornecedor encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupplierResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Fornecedores]
+      summary: Atualiza um Fornecedor
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupplierRequest' }
+      responses:
+        '200':
+          description: Fornecedor atualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupplierResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Fornecedores]
+      summary: Remove (soft delete) um Fornecedor
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '204': { description: Removido com sucesso }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /grain-types:
+    post:
+      tags: [Tipos de Grão]
+      summary: Cria um Tipo de Grão
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GrainTypeRequest' }
+      responses:
+        '201':
+          description: Tipo de Grão criado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GrainTypeResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Tipos de Grão]
+      summary: Lista todos os Tipos de Grão ativos
+      responses:
+        '200':
+          description: Lista de Tipos de Grão
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/GrainTypeResponse' }
+  /grain-types/{id}:
+    get:
+      tags: [Tipos de Grão]
+      summary: Busca um Tipo de Grão por id
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Tipo de Grão encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GrainTypeResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Tipos de Grão]
+      summary: Atualiza um Tipo de Grão
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GrainTypeRequest' }
+      responses:
+        '200':
+          description: Tipo de Grão atualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GrainTypeResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Tipos de Grão]
+      summary: Remove (soft delete) um Tipo de Grão
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '204': { description: Removido com sucesso }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /scales:
+    post:
+      tags: [Balanças]
+      summary: Cria uma Balança (gera e devolve a apiKey — única vez)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScaleRequest' }
+      responses:
+        '201':
+          description: Balança criada (com apiKey)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScaleCreatedResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+    get:
+      tags: [Balanças]
+      summary: Lista todas as Balanças ativas
+      responses:
+        '200':
+          description: Lista de Balanças
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ScaleResponse' }
+  /scales/{id}:
+    get:
+      tags: [Balanças]
+      summary: Busca uma Balança por id
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Balança encontrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScaleResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Balanças]
+      summary: Atualiza uma Balança
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScaleRequest' }
+      responses:
+        '200':
+          description: Balança atualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScaleResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+    delete:
+      tags: [Balanças]
+      summary: Remove (soft delete) uma Balança
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '204': { description: Removida com sucesso }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /trucks:
+    post:
+      tags: [Caminhões]
+      summary: Cria um Caminhão
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TruckRequest' }
+      responses:
+        '201':
+          description: Caminhão criado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TruckResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Caminhões]
+      summary: Lista todos os Caminhões ativos
+      responses:
+        '200':
+          description: Lista de Caminhões
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TruckResponse' }
+  /trucks/{id}:
+    get:
+      tags: [Caminhões]
+      summary: Busca um Caminhão por id
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Caminhão encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TruckResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Caminhões]
+      summary: Atualiza um Caminhão
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TruckRequest' }
+      responses:
+        '200':
+          description: Caminhão atualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TruckResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Caminhões]
+      summary: Remove (soft delete) um Caminhão
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '204': { description: Removido com sucesso }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /transactions:
+    post:
+      tags: [Transações]
+      summary: Abre uma Transação de Transporte (status OPEN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TransportTransactionRequest' }
+      responses:
+        '201':
+          description: Transação aberta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TransportTransactionResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+    get:
+      tags: [Transações]
+      summary: Lista todas as Transações ativas
+      responses:
+        '200':
+          description: Lista de Transações
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TransportTransactionResponse' }
+  /transactions/{id}:
+    get:
+      tags: [Transações]
+      summary: Busca uma Transação por id
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Transação encontrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TransportTransactionResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Transações]
+      summary: Remove (soft delete) uma Transação
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '204': { description: Removida com sucesso }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /transactions/{id}/finish:
+    post:
+      tags: [Transações]
+      summary: Finaliza a Transação (OPEN → FINISHED)
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Transação finalizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TransportTransactionResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /transactions/{id}/cancel:
+    post:
+      tags: [Transações]
+      summary: Cancela a Transação (OPEN → CANCELLED)
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Transação cancelada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TransportTransactionResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /ingestion/readings:
+    post:
+      tags: [Ingestão]
+      summary: Recebe uma leitura do ESP32 (fire-and-forget)
+      description: >
+        Header obrigatório X-Scale-Api-Key (credencial da balança); header opcional
+        Idempotency-Key para deduplicar retentativas da mesma leitura física. Registra a leitura
+        no buffer e responde 202 imediatamente — estabilização e persistência ocorrem de forma
+        assíncrona.
+      parameters:
+        - name: X-Scale-Api-Key
+          in: header
+          required: false
+          schema: { type: string }
+          description: Credencial da balança (obrigatória para autorizar — ausência gera 401)
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: { type: string }
+          description: Chave opcional de deduplicação de retentativas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IngestionRequest' }
+      responses:
+        '202': { description: Leitura aceita (sem corpo de resposta) }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /pricing/quote:
+    get:
+      tags: [Precificação]
+      summary: Cota o preço de venda de um grão numa filial (on-demand)
+      parameters:
+        - name: grainTypeId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: branchId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Cotação calculada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QuoteResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /reports/weighing-volume:
+    get:
+      tags: [Relatórios]
+      summary: Volume de pesagens por filial
+      parameters:
+        - $ref: '#/components/parameters/StartDateQueryParam'
+        - $ref: '#/components/parameters/EndDateQueryParam'
+      responses:
+        '200':
+          description: Relatório calculado
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/WeighingVolumeReportItem' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+
+  /reports/average-margin-by-grain:
+    get:
+      tags: [Relatórios]
+      summary: Margem média aplicada por tipo de grão
+      responses:
+        '200':
+          description: Relatório calculado
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/GrainMarginReportItem' }
+
+  /reports/supplier-ranking:
+    get:
+      tags: [Relatórios]
+      summary: Ranking de fornecedores por volume entregue
+      parameters:
+        - $ref: '#/components/parameters/StartDateQueryParam'
+        - $ref: '#/components/parameters/EndDateQueryParam'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer }
+          description: Corta o topo N do ranking (> 0)
+      responses:
+        '200':
+          description: Relatório calculado
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SupplierRankingItem' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+
+components:
+  parameters:
+    IdPathParam:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    StartDateQueryParam:
+      name: startDate
+      in: query
+      required: false
+      schema: { type: string, format: date-time }
+    EndDateQueryParam:
+      name: endDate
+      in: query
+      required: false
+      schema: { type: string, format: date-time }
+
+  responses:
+    BadRequest:
+      description: Payload inválido (campo ausente/malformado)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    NotFound:
+      description: Recurso não encontrado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Conflict:
+      description: Conflito (ex. código/nome/placa duplicado, ou recurso com histórico associado)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    UnprocessableEntity:
+      description: Combinação de valores válidos individualmente, porém inconsistente
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Unauthorized:
+      description: Credencial ausente ou inválida
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        timestamp: { type: string, format: date-time }
+        status: { type: integer }
+        error: { type: string }
+        message: { type: string }
+        path: { type: string }
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+
+    BranchRequest:
+      type: object
+      required: [code, name, city, state, address]
+      properties:
+        code: { type: string, maxLength: 30, example: "FIL-01" }
+        name: { type: string, maxLength: 120, example: "Filial Sorriso" }
+        city: { type: string, maxLength: 120, example: "Sorriso" }
+        state: { type: string, pattern: "[A-Z]{2}", example: "MT" }
+        address: { type: string, maxLength: 255, example: "Rod. BR-163, km 50" }
+    BranchResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        name: { type: string }
+        city: { type: string }
+        state: { type: string }
+        address: { type: string }
+
+    SupplierRequest:
+      type: object
+      required: [code, name, city, state, address]
+      properties:
+        code: { type: string, maxLength: 30, example: "FORN-01" }
+        name: { type: string, maxLength: 120, example: "Agropecuária Boa Safra" }
+        city: { type: string, maxLength: 120, example: "Sorriso" }
+        state: { type: string, pattern: "[A-Z]{2}", example: "MT" }
+        address: { type: string, maxLength: 255, example: "Av. dos Produtores, 100" }
+    SupplierResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        name: { type: string }
+        city: { type: string }
+        state: { type: string }
+        address: { type: string }
+
+    GrainTypeRequest:
+      type: object
+      required: [name, purchasePricePerTon]
+      properties:
+        name: { type: string, maxLength: 120, example: "Soja" }
+        purchasePricePerTon: { type: number, format: bigdecimal, example: 1000.00 }
+    GrainTypeResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        purchasePricePerTon: { type: number, format: bigdecimal }
+        availableQuantity:
+          type: number
+          format: bigdecimal
+          description: Derivado (somente leitura) — soma do peso líquido das pesagens FINISHED
+
+    ScaleRequest:
+      type: object
+      required: [externalId, branchId]
+      properties:
+        externalId: { type: string, maxLength: 128, example: "hash-scale-001" }
+        branchId: { type: integer, format: int64, example: 1 }
+    ScaleResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        externalId: { type: string }
+        branchId: { type: integer, format: int64 }
+    ScaleCreatedResponse:
+      type: object
+      description: Devolvido apenas na criação — inclui a apiKey gerada pelo servidor.
+      properties:
+        id: { type: integer, format: int64 }
+        externalId: { type: string }
+        branchId: { type: integer, format: int64 }
+        apiKey: { type: string }
+
+    TruckRequest:
+      type: object
+      required: [plate, tare]
+      properties:
+        plate:
+          type: string
+          example: "ABC1D23"
+          description: Placa Mercosul (AAA0A00) ou antiga (AAA0000) — normalizada no servidor
+        tare: { type: number, format: bigdecimal, example: 14.500 }
+    TruckResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        plate: { type: string }
+        tare: { type: number, format: bigdecimal }
+
+    TransportTransactionRequest:
+      type: object
+      required: [truckId, grainTypeId, branchId, supplierId]
+      properties:
+        truckId: { type: integer, format: int64 }
+        grainTypeId: { type: integer, format: int64 }
+        branchId: { type: integer, format: int64 }
+        supplierId: { type: integer, format: int64 }
+    TransportTransactionResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        truckId: { type: integer, format: int64 }
+        grainTypeId: { type: integer, format: int64 }
+        branchId: { type: integer, format: int64 }
+        supplierId: { type: integer, format: int64 }
+        status: { type: string, enum: [OPEN, FINISHED, CANCELLED] }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time, nullable: true }
+
+    IngestionRequest:
+      type: object
+      required: [id, plate, weight]
+      properties:
+        id: { type: string, description: "externalId (hash) da balança", example: "hash-scale-001" }
+        plate: { type: string, example: "ABC1D23" }
+        weight: { type: number, format: bigdecimal, example: 25.480 }
+
+    QuoteResponse:
+      type: object
+      properties:
+        grainTypeId: { type: integer, format: int64 }
+        branchId: { type: integer, format: int64 }
+        purchasePricePerTon: { type: number, format: bigdecimal }
+        appliedMarginPercent: { type: number, format: bigdecimal }
+        sellingPricePerTon: { type: number, format: bigdecimal }
+        availableQuantity: { type: number, format: bigdecimal }
+
+    WeighingVolumeReportItem:
+      type: object
+      properties:
+        branchId: { type: integer, format: int64 }
+        branchName: { type: string }
+        weighingCount: { type: integer, format: int64 }
+        totalNetWeight: { type: number, format: bigdecimal }
+
+    GrainMarginReportItem:
+      type: object
+      properties:
+        grainTypeId: { type: integer, format: int64 }
+        grainTypeName: { type: string }
+        averageMarginPercent: { type: number, format: bigdecimal }
+        averageSellingPricePerTon: { type: number, format: bigdecimal }
+        sampleCount: { type: integer, format: int64 }
+
+    SupplierRankingItem:
+      type: object
+      properties:
+        position: { type: integer }
+        supplierId: { type: integer, format: int64 }
+        supplierName: { type: string }
+        totalNetWeight: { type: number, format: bigdecimal }
+        weighingCount: { type: integer, format: int64 }

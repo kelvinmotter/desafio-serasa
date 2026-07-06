@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatórios — Pesagem de Grãos</title>
+<link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="vendor/chartjs/chart.umd.min.js"></script>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-success-emphasis shadow-sm mb-4">
+  <div class="container">
+    <span class="navbar-brand mb-0 h1">🌾 Dashboard de Relatórios</span>
+    <span class="navbar-text text-white-50 small d-none d-md-inline">Estatísticas administrativas — pesagem de grãos</span>
+  </div>
+</nav>
+
+<main class="container pb-5">
+
+  <!-- ==================== Volume por Filial ==================== -->
+  <section class="card shadow-sm mb-4" id="section-volume">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-end gap-2">
+      <h2 class="h6 mb-0">Volume de pesagens por filial</h2>
+      <form class="row row-cols-auto g-2 align-items-end" id="form-volume">
+        <div class="col">
+          <label class="form-label small text-muted mb-1" for="volume-start">De</label>
+          <input type="datetime-local" class="form-control form-control-sm" id="volume-start">
+        </div>
+        <div class="col">
+          <label class="form-label small text-muted mb-1" for="volume-end">Até</label>
+          <input type="datetime-local" class="form-control form-control-sm" id="volume-end">
+        </div>
+        <div class="col">
+          <button type="submit" class="btn btn-success btn-sm">Filtrar</button>
+        </div>
+        <div class="col">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="volume-clear">Limpar</button>
+        </div>
+      </form>
+    </div>
+    <div class="card-body">
+      <div id="volume-status"></div>
+      <div class="chart-wrap mb-3"><canvas id="chart-volume"></canvas></div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle" id="table-volume">
+          <thead class="table-light">
+            <tr><th>Filial</th><th>Qtd. pesagens</th><th>Peso líquido total (t)</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Margem média por grão ==================== -->
+  <section class="card shadow-sm mb-4" id="section-margin">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <h2 class="h6 mb-0">Margem média aplicada por tipo de grão</h2>
+      <button type="button" class="btn btn-success btn-sm" id="margin-refresh">Atualizar</button>
+    </div>
+    <div class="card-body">
+      <div id="margin-status"></div>
+      <div class="chart-wrap mb-3"><canvas id="chart-margin"></canvas></div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle" id="table-margin">
+          <thead class="table-light">
+            <tr><th>Grão</th><th>Margem média (%)</th><th>Preço médio (R$/t)</th><th>Amostras</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Ranking de fornecedores ==================== -->
+  <section class="card shadow-sm mb-4" id="section-ranking">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-end gap-2">
+      <h2 class="h6 mb-0">Ranking de fornecedores por volume entregue</h2>
+      <form class="row row-cols-auto g-2 align-items-end" id="form-ranking">
+        <div class="col">
+          <label class="form-label small text-muted mb-1" for="ranking-start">De</label>
+          <input type="datetime-local" class="form-control form-control-sm" id="ranking-start">
+        </div>
+        <div class="col">
+          <label class="form-label small text-muted mb-1" for="ranking-end">Até</label>
+          <input type="datetime-local" class="form-control form-control-sm" id="ranking-end">
+        </div>
+        <div class="col">
+          <label class="form-label small text-muted mb-1" for="ranking-limit">Top N</label>
+          <input type="number" class="form-control form-control-sm" id="ranking-limit" min="1" placeholder="todos" style="width: 90px;">
+        </div>
+        <div class="col">
+          <button type="submit" class="btn btn-success btn-sm">Filtrar</button>
+        </div>
+        <div class="col">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="ranking-clear">Limpar</button>
+        </div>
+      </form>
+    </div>
+    <div class="card-body">
+      <div id="ranking-status"></div>
+      <div class="chart-wrap mb-3"><canvas id="chart-ranking"></canvas></div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle" id="table-ranking">
+          <thead class="table-light">
+            <tr><th>#</th><th>Fornecedor</th><th>Peso líquido total (t)</th><th>Qtd. pesagens</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="text-center text-muted small pb-4">
+  <span id="api-base-label"></span>
+</footer>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

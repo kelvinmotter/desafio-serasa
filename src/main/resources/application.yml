@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: transporte
+
+  # Datasource com defaults embutidos — roda localmente sem docker e sem arquivo externo.
+  # As variáveis (DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD) são apenas overrides opcionais
+  # do ambiente do processo; se ausentes, valem os defaults abaixo.
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:transporte}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:admin}
+
+  jpa:
+    hibernate:
+      # Schema é responsabilidade do Flyway; Hibernate apenas valida o mapeamento contra o banco
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Buffer de leituras do ESP32 (janela deslizante por balança+placa).
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  # Migrations versionadas
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+# Parâmetros do algoritmo de estabilização (Opção A: N leituras dentro de tolerância).
+# Explícitos e configuráveis (business-rules). Justificativa e alternativas: specs/.../plan.md.
+ingestion:
+  stabilization:
+    window: 10          # N leituras consideradas na janela (~1s a 100ms/leitura)
+    tolerance: 0.05     # ε: amplitude máxima (toneladas) para a janela ser considerada estável
+    ttl: 2s             # expiração do buffer sem novas leituras (caminhão saiu da balança)
+    # TTL PRÓPRIO do marcador de "pesagem consumida", independente do buffer. Governa o prazo até
+    # uma finalização que falhou ser re-tentada. Deve exceder a latência máxima da finalização
+    # (senão duas execuções concorrentes poderiam entrar). Calibrável para baixo (ex.: 1s) após medir.
+    lock-ttl: 2s
+  # Autenticação de balança e idempotência na ingestão (feature extras). Justificativa: specs/extras/plan.md.
+  auth:
+    cache-ttl: 60s        # TTL do cache Redis da apiKey por balança (janela aceita de chave revogada)
+    idempotency-ttl: 5s   # janela de deduplicação do header Idempotency-Key (retentativa de rede)
+
+# Margem de lucro dinâmica por escassez (feature pricing). Interpolação linear entre limiares
+# + clamp em [min,max]; margem inversamente proporcional ao estoque do grão na filial. Justificativa
+# dos defaults e fórmula fechada: specs/precificacao/plan.md. Validação cross-field no startup.
+pricing:
+  margin:
+    scarce-threshold: 50       # t: estoque <= este → margem MÁXIMA (grão escasso na doca)
+    abundant-threshold: 500    # t: estoque >= este → margem MÍNIMA (grão farto); deve ser > escasso
+    min-percent: 5             # margem mínima aplicada (%)
+    max-percent: 20            # margem máxima aplicada (%)
+
+# Documentação de API
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

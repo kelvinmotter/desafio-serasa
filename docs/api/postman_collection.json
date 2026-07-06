@@ -1,0 +1,437 @@
+{
+  "info": {
+    "name": "Sistema de Pesagem de Grãos",
+    "description": "Cadastros mestres, Transação de Transporte, ingestão do ESP32, precificação por escassez e relatórios administrativos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "branchId", "value": "1", "type": "string" },
+    { "key": "supplierId", "value": "1", "type": "string" },
+    { "key": "grainTypeId", "value": "1", "type": "string" },
+    { "key": "scaleId", "value": "1", "type": "string" },
+    { "key": "truckId", "value": "1", "type": "string" },
+    { "key": "transactionId", "value": "1", "type": "string" },
+    { "key": "scaleExternalId", "value": "hash-scale-001", "type": "string" },
+    { "key": "scaleApiKey", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Filiais",
+      "item": [
+        {
+          "name": "Criar Filial",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"FIL-01\",\n  \"name\": \"Filial Sorriso\",\n  \"city\": \"Sorriso\",\n  \"state\": \"MT\",\n  \"address\": \"Rod. BR-163, km 50\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/branches", "host": ["{{baseUrl}}"], "path": ["branches"] }
+          }
+        },
+        {
+          "name": "Listar Filiais",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/branches", "host": ["{{baseUrl}}"], "path": ["branches"] }
+          }
+        },
+        {
+          "name": "Buscar Filial por id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/branches/{{branchId}}", "host": ["{{baseUrl}}"], "path": ["branches", "{{branchId}}"] }
+          }
+        },
+        {
+          "name": "Atualizar Filial",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"FIL-01\",\n  \"name\": \"Filial Sorriso\",\n  \"city\": \"Sorriso\",\n  \"state\": \"MT\",\n  \"address\": \"Rod. BR-163, km 55\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/branches/{{branchId}}", "host": ["{{baseUrl}}"], "path": ["branches", "{{branchId}}"] }
+          }
+        },
+        {
+          "name": "Remover Filial",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/branches/{{branchId}}", "host": ["{{baseUrl}}"], "path": ["branches", "{{branchId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fornecedores",
+      "item": [
+        {
+          "name": "Criar Fornecedor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"FORN-01\",\n  \"name\": \"Agropecuária Boa Safra\",\n  \"city\": \"Sorriso\",\n  \"state\": \"MT\",\n  \"address\": \"Av. dos Produtores, 100\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/suppliers", "host": ["{{baseUrl}}"], "path": ["suppliers"] }
+          }
+        },
+        {
+          "name": "Listar Fornecedores",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/suppliers", "host": ["{{baseUrl}}"], "path": ["suppliers"] }
+          }
+        },
+        {
+          "name": "Buscar Fornecedor por id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/suppliers/{{supplierId}}", "host": ["{{baseUrl}}"], "path": ["suppliers", "{{supplierId}}"] }
+          }
+        },
+        {
+          "name": "Atualizar Fornecedor",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"FORN-01\",\n  \"name\": \"Agropecuária Boa Safra\",\n  \"city\": \"Sorriso\",\n  \"state\": \"MT\",\n  \"address\": \"Av. dos Produtores, 200\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/suppliers/{{supplierId}}", "host": ["{{baseUrl}}"], "path": ["suppliers", "{{supplierId}}"] }
+          }
+        },
+        {
+          "name": "Remover Fornecedor",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/suppliers/{{supplierId}}", "host": ["{{baseUrl}}"], "path": ["suppliers", "{{supplierId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tipos de Grão",
+      "item": [
+        {
+          "name": "Criar Tipo de Grão",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Soja\",\n  \"purchasePricePerTon\": 1000.00\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/grain-types", "host": ["{{baseUrl}}"], "path": ["grain-types"] }
+          }
+        },
+        {
+          "name": "Listar Tipos de Grão",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/grain-types", "host": ["{{baseUrl}}"], "path": ["grain-types"] }
+          }
+        },
+        {
+          "name": "Buscar Tipo de Grão por id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/grain-types/{{grainTypeId}}", "host": ["{{baseUrl}}"], "path": ["grain-types", "{{grainTypeId}}"] }
+          }
+        },
+        {
+          "name": "Atualizar Tipo de Grão",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Soja\",\n  \"purchasePricePerTon\": 1050.00\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/grain-types/{{grainTypeId}}", "host": ["{{baseUrl}}"], "path": ["grain-types", "{{grainTypeId}}"] }
+          }
+        },
+        {
+          "name": "Remover Tipo de Grão",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/grain-types/{{grainTypeId}}", "host": ["{{baseUrl}}"], "path": ["grain-types", "{{grainTypeId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Balanças",
+      "item": [
+        {
+          "name": "Criar Balança",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('scaleId', body.id);",
+                  "  pm.collectionVariables.set('scaleExternalId', body.externalId);",
+                  "  pm.collectionVariables.set('scaleApiKey', body.apiKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"externalId\": \"{{scaleExternalId}}\",\n  \"branchId\": {{branchId}}\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/scales", "host": ["{{baseUrl}}"], "path": ["scales"] }
+          },
+          "description": "A apiKey só é devolvida aqui — guarde-a (o script de teste já salva em {{scaleApiKey}})."
+        },
+        {
+          "name": "Listar Balanças",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/scales", "host": ["{{baseUrl}}"], "path": ["scales"] }
+          }
+        },
+        {
+          "name": "Buscar Balança por id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/scales/{{scaleId}}", "host": ["{{baseUrl}}"], "path": ["scales", "{{scaleId}}"] }
+          }
+        },
+        {
+          "name": "Atualizar Balança",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"externalId\": \"{{scaleExternalId}}\",\n  \"branchId\": {{branchId}}\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/scales/{{scaleId}}", "host": ["{{baseUrl}}"], "path": ["scales", "{{scaleId}}"] }
+          }
+        },
+        {
+          "name": "Remover Balança",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/scales/{{scaleId}}", "host": ["{{baseUrl}}"], "path": ["scales", "{{scaleId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Caminhões",
+      "item": [
+        {
+          "name": "Criar Caminhão",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plate\": \"ABC1D23\",\n  \"tare\": 14.500\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/trucks", "host": ["{{baseUrl}}"], "path": ["trucks"] }
+          }
+        },
+        {
+          "name": "Listar Caminhões",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/trucks", "host": ["{{baseUrl}}"], "path": ["trucks"] }
+          }
+        },
+        {
+          "name": "Buscar Caminhão por id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/trucks/{{truckId}}", "host": ["{{baseUrl}}"], "path": ["trucks", "{{truckId}}"] }
+          }
+        },
+        {
+          "name": "Atualizar Caminhão",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plate\": \"ABC1D23\",\n  \"tare\": 15.000\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/trucks/{{truckId}}", "host": ["{{baseUrl}}"], "path": ["trucks", "{{truckId}}"] }
+          }
+        },
+        {
+          "name": "Remover Caminhão",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/trucks/{{truckId}}", "host": ["{{baseUrl}}"], "path": ["trucks", "{{truckId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transações",
+      "item": [
+        {
+          "name": "Abrir Transação",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('transactionId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"truckId\": {{truckId}},\n  \"grainTypeId\": {{grainTypeId}},\n  \"branchId\": {{branchId}},\n  \"supplierId\": {{supplierId}}\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/transactions", "host": ["{{baseUrl}}"], "path": ["transactions"] }
+          }
+        },
+        {
+          "name": "Listar Transações",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/transactions", "host": ["{{baseUrl}}"], "path": ["transactions"] }
+          }
+        },
+        {
+          "name": "Buscar Transação por id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/transactions/{{transactionId}}", "host": ["{{baseUrl}}"], "path": ["transactions", "{{transactionId}}"] }
+          }
+        },
+        {
+          "name": "Finalizar Transação",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/transactions/{{transactionId}}/finish", "host": ["{{baseUrl}}"], "path": ["transactions", "{{transactionId}}", "finish"] }
+          }
+        },
+        {
+          "name": "Cancelar Transação",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/transactions/{{transactionId}}/cancel", "host": ["{{baseUrl}}"], "path": ["transactions", "{{transactionId}}", "cancel"] }
+          }
+        },
+        {
+          "name": "Remover Transação",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/transactions/{{transactionId}}", "host": ["{{baseUrl}}"], "path": ["transactions", "{{transactionId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ingestão",
+      "item": [
+        {
+          "name": "Enviar leitura do ESP32",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Scale-Api-Key", "value": "{{scaleApiKey}}" },
+              { "key": "Idempotency-Key", "value": "", "disabled": true }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{scaleExternalId}}\",\n  \"plate\": \"ABC1D23\",\n  \"weight\": 25.480\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ingestion/readings", "host": ["{{baseUrl}}"], "path": ["ingestion", "readings"] }
+          },
+          "description": "202 fire-and-forget. Repita a chamada várias vezes (a cada ~100ms) simulando o ESP32 até a janela estabilizar."
+        }
+      ]
+    },
+    {
+      "name": "Precificação",
+      "item": [
+        {
+          "name": "Cotar preço de venda",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/pricing/quote?grainTypeId={{grainTypeId}}&branchId={{branchId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["pricing", "quote"],
+              "query": [
+                { "key": "grainTypeId", "value": "{{grainTypeId}}" },
+                { "key": "branchId", "value": "{{branchId}}" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Relatórios",
+      "item": [
+        {
+          "name": "Volume de pesagens por filial",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/weighing-volume?startDate=&endDate=",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "weighing-volume"],
+              "query": [
+                { "key": "startDate", "value": "", "description": "opcional, ISO-8601" },
+                { "key": "endDate", "value": "", "description": "opcional, ISO-8601" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Margem média por tipo de grão",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/reports/average-margin-by-grain", "host": ["{{baseUrl}}"], "path": ["reports", "average-margin-by-grain"] }
+          }
+        },
+        {
+          "name": "Ranking de fornecedores",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/supplier-ranking?startDate=&endDate=&limit=",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "supplier-ranking"],
+              "query": [
+                { "key": "startDate", "value": "", "description": "opcional, ISO-8601" },
+                { "key": "endDate", "value": "", "description": "opcional, ISO-8601" },
+                { "key": "limit", "value": "", "description": "opcional, > 0" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

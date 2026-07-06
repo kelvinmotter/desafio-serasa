@@ -1,0 +1,36 @@
+# Infra local do Sistema de Pesagem de Grãos.
+# Sobe o PostgreSQL 16; a aplicação (rodada via ./mvnw) conecta usando os defaults do application.yml.
+services:
+  postgres:
+    image: postgres:16
+    container_name: transporte-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-transporte}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-admin}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - transporte-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Garante que "compose up" só reporta saudável quando o banco aceita conexões
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-transporte}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Buffer de leituras de alta frequência do ESP32 (janela deslizante por balança+placa).
+  # TTL nativo limpa buffers órfãos quando o caminhão sai da balança sem sinalizar fim.
+  redis:
+    image: redis:7
+    container_name: transporte-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  transporte-pgdata:
